@@ -6,6 +6,8 @@
 - `Dockerfile` سه stage: `build` (dependency کامل + `prisma generate` + `tsc`)، `migrate` (Prisma CLI برای `migrate deploy`) و `runtime` (فقط dependencyهای production، کاربر غیر روت `node`، healthcheck روی `/health`).
 - `docker/entrypoint.sh`: بررسی `DATABASE_URL` و انتظار TCP برای دیتابیس با `WAIT_FOR_DB=true`.
 - `docker-compose.yml`: `db` (postgres:16-alpine)، `migrate` (یک‌بار، `restart: "no"`) و `app` با `depends_on` شرطی.
+- `DATABASE_URL` در `.env` فقط برای اجرای روی میزبان است (`localhost`)؛ compose خودش URL را با میزبان `db` از `POSTGRES_USER/PASSWORD/DB` می‌سازد (`POSTGRES_PASSWORD` با `:?` گارد شده).
+- `scripts/db-check.mjs` (`npm run db:check`): پیش‌بررسی اتصال بدون نیاز به `node_modules`، بدون چاپ رمز؛ میزبان `db` روی خود میزبان را با راهنمای اصلاح رد می‌کند.
 
 ## قراردادها / Edge cases
 - baseline `prisma/migrations/20260101000000_init/migration.sql` از اسکیمای اولیه تولید شده؛ زنجیره سه migration با اسکیمای فعلی (۱۵ جدول) مطابقت دارد.

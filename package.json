@@ -12,6 +12,7 @@
     "prisma:migrate": "prisma migrate dev",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "db:check": "node scripts/db-check.mjs",
     "digest": "node dist/services/dailyDigest.js",
     "test:watch": "vitest"
   },

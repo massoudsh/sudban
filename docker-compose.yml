@@ -25,7 +25,9 @@ services:
       target: migrate
     restart: "no"
     environment:
-      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL, e.g. postgresql://sudban:YOUR_PASSWORD@db:5432/sudban?schema=public}
+      # Inside Compose the database host is the service name `db`, never `localhost`.
+      # This URL is built here so DATABASE_URL in .env can stay host-oriented.
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-sudban}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-sudban}?schema=public"
     depends_on:
       db:
         condition: service_healthy
@@ -38,7 +40,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
-      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL, e.g. postgresql://sudban:YOUR_PASSWORD@db:5432/sudban?schema=public}
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-sudban}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-sudban}?schema=public"
       WAIT_FOR_DB: "true"
       CORS_ORIGINS: ${CORS_ORIGINS:-}
       RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-300}

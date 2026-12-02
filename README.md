@@ -35,6 +35,21 @@ bash scripts/safe-pull.sh
 
 اسکریپت تغییرات محلی را در stash نگه می‌دارد، `main` را fast-forward می‌کند و بعد تغییرات را برمی‌گرداند. اگر برگرداندن تعارض داشت، stash حذف نمی‌شود و مسیر رفع دستی چاپ می‌شود.
 
+## خطای P1001 (دیتابیس در دسترس نیست)
+
+```bash
+npm run db:check
+```
+
+اسکریپت `DATABASE_URL` را می‌خواند، host/port/database را نشان می‌دهد (رمز را هرگز چاپ نمی‌کند) و اتصال TCP را می‌سنجد. رایج‌ترین حالت: اجرای `npx prisma migrate deploy` روی میزبان با URLی که میزبانش `db` است — `db` فقط داخل شبکه Compose معنا دارد. برای اجرای روی میزبان `localhost` بگذارید؛ برای Docker اصلاً prisma را روی میزبان اجرا نکنید:
+
+```bash
+docker compose up -d db migrate
+docker compose logs migrate
+```
+
+اگر پورت ۵۴۳۲ اشغال است، در `.env` مقدار `POSTGRES_PORT=5433` بگذارید و `DATABASE_URL` میزبان را هم به همان پورت تغییر دهید.
+
 ## اجرا با Docker
 
 فایل‌های `Dockerfile` (چندمرحله‌ای: build سپس runtime غیر روت با کاربر `node`) و
@@ -44,16 +59,17 @@ bash scripts/safe-pull.sh
 
 ```bash
 cp .env.example .env
-# در .env این دو مقدار را بگذارید (رمزها یکسان):
+# در .env فقط این مقدار را بگذارید:
 #   POSTGRES_PASSWORD=یک-رمز-قوی
-#   DATABASE_URL="postgresql://sudban:یک-رمز-قوی@db:5432/sudban?schema=public"
+# DATABASE_URL لازم نیست؛ compose خودش URL را با میزبان db می‌سازد.
 docker compose up -d --build
 docker compose ps        # app باید healthy باشد
 curl http://localhost:3000/health
 ```
 
 نکته‌ها:
-- `DATABASE_URL` صریح است تا رفتار قابل پیش‌بینی بماند؛ برای دیتابیس بیرونی، همان متغیر را به آن میزبان تغییر دهید و سرویس `db` را حذف/غیرفعال کنید.
+- `DATABASE_URL` در `.env` فقط برای اجرای مستقیم روی میزبان است (`localhost`). داخل Compose میزبان دیتابیس نام سرویس یعنی `db` است و compose آن URL را از `POSTGRES_USER/PASSWORD/DB` می‌سازد؛ همین دوگانگی منبع خطای P1001 است.
+- برای دیتابیس بیرونی، خط `DATABASE_URL` سرویس‌های `migrate` و `app` را در `docker-compose.yml` به همان میزبان تغییر دهید و سرویس `db` را حذف/غیرفعال کنید.
 - تصویر نهایی فقط dependencyهای production را دارد؛ Prisma CLI در stage جداگانه `migrate` می‌ماند.
 - `docker compose logs migrate` وضعیت مهاجرت را نشان می‌دهد؛ برای دیتابیس تازه، migration پایه `20260101000000_init` ابتدا اجرا می‌شود.
 - اگر دیتابیسی از قبل و بدون این baseline ساخته شده، یک‌بار `npx prisma migrate resolve --applied 20260101000000_init` بزنید تا جدول‌های موجود دوباره ساخته نشوند.
@@ -65,7 +81,7 @@ curl http://localhost:3000/health
 
 | متغیر | پیش‌فرض | شرح |
 |---|---|---|
-| `DATABASE_URL` | — | رشته اتصال PostgreSQL (الزامی) |
+| `DATABASE_URL` | — | رشته اتصال PostgreSQL؛ فقط برای اجرای روی میزبان. داخل Docker Compose خودکار ساخته می‌شود |
 | `PORT` | `3000` | پورت سرور |
 | `CORS_ORIGINS` | خالی | لیست origin های مجاز مرورگر، جدا با کاما (خالی = فقط سرور-به-سرور) |
 | `RATE_LIMIT_MAX` | `300` | حداکثر درخواست هر IP در هر پنجره |

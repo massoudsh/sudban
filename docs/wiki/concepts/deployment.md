@@ -6,7 +6,8 @@
 - `Dockerfile` سه stage دارد: `build` (dependency کامل + `prisma generate` + `tsc`)، `migrate` (همان build با Prisma CLI برای `migrate deploy`) و `runtime` (فقط dependencyهای production، کاربر غیر روت `node`، healthcheck روی `/health`).
 - `docker/entrypoint.sh` نبود `DATABASE_URL` را سریع گزارش می‌کند و با `WAIT_FOR_DB=true` تا آمادگی TCP دیتابیس صبر می‌کند.
 - `docker-compose.yml` سه سرویس دارد: `db` (postgres:16-alpine با healthcheck)، `migrate` (یک‌بار، `restart: "no"`) و `app` که فقط بعد از `service_healthy` و `service_completed_successfully` بالا می‌آید.
-- `DATABASE_URL` صریح از `.env` خوانده می‌شود (بدون interpolation تو در تو) تا رفتار قابل پیش‌بینی بماند.
+- `DATABASE_URL` در `.env` فقط برای اجرای مستقیم روی میزبان است (`localhost`). سرویس‌های `migrate` و `app` در `docker-compose.yml` خودشان URL را با میزبان `db` و از `POSTGRES_USER/PASSWORD/DB` می‌سازند؛ `POSTGRES_PASSWORD` با `:?` گارد شده است.
+- `scripts/db-check.mjs` (`npm run db:check`) پیش از مهاجرت اتصال را می‌سنجد، بدون نیاز به `node_modules` فایل `.env` را می‌خواند، رمز را چاپ نمی‌کند و اگر میزبان `db` روی خود میزبان باشد با راهنمای جایگزین خارج می‌شود.
 
 ## وابستگی‌ها
 - [[entities/data-model]] — baseline و زنجیره migration روی همین مدل‌ها اعمال می‌شود
