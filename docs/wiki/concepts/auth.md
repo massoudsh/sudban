@@ -8,6 +8,7 @@
 - `requireOwnedProduct` مالکیت را تضمین می‌کند و در صورت عدم تطابق `404` می‌دهد (جلوگیری از enumeration).
 - هر درخواست احرازشده فقط یک بار `UsageEvent` نوع `API_REQUEST` ثبت می‌کند؛ `requireAuth` اگر `req.seller` از قبل پر باشد دوباره احراز هویت نمی‌کند.
 - `POST /accounts/logout` نشست جاری را حذف می‌کند؛ `POST /accounts/demo` فقط با `DEMO_MODE=true` نشست مالک نمونه می‌دهد.
+- `GET /accounts/config` بدون احراز هویت `{ demoMode }` را برمی‌گرداند و پیش از rate limit ثبت شده است؛ UI با آن در حالت دمو بدون صفحه ورود مستقیم وارد برنامه می‌شود.
 
 ## وابستگی‌ها
 - [[concepts/merchant-workflows]] — ورود حساب، نشست و نقش‌ها در UI

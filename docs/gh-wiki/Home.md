@@ -39,8 +39,10 @@ rate limit + سقف بدنه + تایم‌اوت سرور) از env قابل ت�
 کد MVP کامل (routes + services + schema) و type-safe است. سه migration شامل baseline
 `20260101000000_init` وجود دارد که با اسکیمای فعلی (۱۵ جدول) مطابقت دارد.
 
-**آخرین اجرای واقعی تست‌ها (محلی، ۲۰۲۶-۱۱-۱۶):** `vitest run` → **۱۳۸ تست در ۱۲ فایل، همه پاس**؛
+**آخرین اجرای واقعی تست‌ها (محلی، ۲۰۲۶-۱۲-۰۲):** `vitest run` → **۱۷۱ تست در ۱۳ فایل، همه پاس**؛
 `tsc --noEmit` و `prisma validate` بدون خطا.
+
+در حالت `DEMO_MODE=true` برنامه بدون صفحه ورود مستقیماً با فروشگاه نمونه باز می‌شود (`GET /accounts/config` + `POST /accounts/demo`).
 
 Docker اضافه شده (`Dockerfile` سه‌مرحله‌ای + `docker-compose.yml` با Postgres، migrate و app)؛ جزئیات:
 [[Deployment|Deployment]]. ساخت ایمیج و migration روی دیتابیس واقعی هنوز در این محیط اجرا نشده و

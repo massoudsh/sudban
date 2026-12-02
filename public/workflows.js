@@ -200,15 +200,27 @@
     if (view !== "overview") { panel.focus(); perform(views[view]); }
   }));
   document.querySelector("#today").textContent = new Intl.DateTimeFormat("fa-IR", { dateStyle: "full" }).format(new Date());
+  async function openDemo() {
+    const response = await fetch("/accounts/demo", { method: "POST" });
+    const account = await response.json();
+    if (!response.ok) throw new Error(account.error || "نسخه دمو در این محیط فعال نیست");
+    await enterDashboard(account.token);
+    document.querySelector("#demo-badge")?.classList.remove("hidden");
+  }
   document.querySelector("#demo-login").addEventListener("click", async event => {
     const control = event.currentTarget; control.disabled = true;
-    try {
-      const response = await fetch("/accounts/demo", { method: "POST" }); const account = await response.json();
-      if (!response.ok) throw new Error(account.error || "نسخه دمو در این محیط فعال نیست");
-      await enterDashboard(account.token);
-    } catch (error) { document.querySelector("#auth-error").textContent = error.message; }
+    try { await openDemo(); }
+    catch (error) { document.querySelector("#auth-error").textContent = error.message; }
     finally { control.disabled = false; }
   });
+  // وقتی DEMO_MODE فعال است، برنامه بدون صفحه ورود مستقیم باز می‌شود.
+  (async () => {
+    try {
+      const response = await fetch("/accounts/config");
+      if (response.ok && (await response.json()).demoMode) await openDemo();
+    } catch { /* در صورت خطا صفحه ورود عادی نمایش داده می‌شود */ }
+    finally { document.querySelector("#auth-overlay").classList.remove("booting"); }
+  })();
   document.querySelector("#account-form").addEventListener("submit", async event => {
     event.preventDefault(); const form = event.currentTarget; const control = event.submitter; control.disabled = true;
     const data = Object.fromEntries(new FormData(form)); const register = control.name === "register";

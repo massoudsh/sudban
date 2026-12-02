@@ -9,6 +9,15 @@ import { validate } from "../lib/validate";
 import { requireAuth } from "../lib/auth";
 
 export const accountsRouter = Router();
+
+const DEMO_EMAIL = "demo@sudban.local";
+const demoEnabled = () => process.env.DEMO_MODE === "true";
+
+/** تنظیمات عمومی صفحه ورود؛ به مرورگر می‌گوید ورود دمو فعال است یا نه. پیش از rate limit ثبت می‌شود چون فقط یک خواندن ثابت است. */
+accountsRouter.get("/config", (_req, res) => {
+  res.json({ demoMode: demoEnabled() });
+});
+
 accountsRouter.use(rateLimit({ windowMs: 900000, limit: 30, standardHeaders: true, legacyHeaders: false }));
 const credentials = z.object({ email: z.string().trim().toLowerCase().email(), password: z.string().min(12).max(72) });
 const registration = credentials.extend({ name: z.string().trim().min(1).max(120) });
@@ -19,9 +28,6 @@ async function createSession(sellerId: string) {
   await prisma.sellerSession.create({ data: { sellerId, tokenHash: createHash("sha256").update(token).digest("hex"), expiresAt } });
   return { token, expiresAt };
 }
-
-const DEMO_EMAIL = "demo@sudban.local";
-const demoEnabled = () => process.env.DEMO_MODE === "true";
 
 accountsRouter.post("/demo", async (_req, res) => {
   if (!demoEnabled()) return res.status(404).json({ error: "مسیر یافت نشد" });

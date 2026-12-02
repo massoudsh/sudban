@@ -93,6 +93,7 @@
         $("#api-key").value = ""; $("#account-form").reset();
         $("#product-grid").replaceChildren(); $("#workflow-view").replaceChildren();
         $("#app").classList.add("hidden"); $("#auth-overlay").classList.remove("hidden");
+        $("#demo-badge")?.classList.add("hidden");
         try { await fetch("/accounts/logout", { method: "POST", headers: { Authorization: `Bearer ${token}` } }); } catch {}
       }
       async function enterDashboard(token) {

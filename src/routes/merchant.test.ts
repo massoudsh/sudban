@@ -46,6 +46,18 @@ describe("merchant HTTP regressions", () => {
     expect(res.status).toBe(400);
     expect(db.product.create).not.toHaveBeenCalled();
   });
+  it("reports whether demo mode is enabled without authentication", async () => {
+    delete process.env.DEMO_MODE;
+    const off = await request(app).get("/accounts/config");
+    expect(off.status).toBe(200);
+    expect(off.body).toEqual({ demoMode: false });
+    process.env.DEMO_MODE = "true";
+    expect((await request(app).get("/accounts/config")).body).toEqual({ demoMode: true });
+    delete process.env.DEMO_MODE;
+  });
+  it("does not let the login rate limit block the config read", async () => {
+    for (let i = 0; i < 40; i++) expect((await request(app).get("/accounts/config")).status).toBe(200);
+  });
   it("keeps the demo account unavailable unless explicitly enabled", async () => {
     delete process.env.DEMO_MODE;
     expect((await request(app).post("/accounts/demo")).status).toBe(404);
