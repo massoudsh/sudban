@@ -19,9 +19,15 @@
 - `.dockerignore` مسیرهای `node_modules`، `dist`، `.env`، `uploads` و `.noqte` را از build context حذف می‌کند.
 - ساخت ایمیج در کانتینر توسعه ممنوع است؛ روی سرور یا ماشین محلی اجرا شود.
 
+## همگام‌سازی مخزن
+- `scripts/safe-pull.sh [branch]` برای وقتی است که `git pull` با خطای «local changes would be overwritten» متوقف می‌شود: تغییرات uncommitted را در stash می‌گذارد، `main` را fast-forward می‌کند و بعد stash را pop می‌کند.
+- فقط `--ff-only` استفاده می‌کند؛ شاخه واگرا (diverged) یا شاخه اشتباه با پیام روشن رد می‌شود و stash دست‌نخورده می‌ماند.
+- اگر pop تعارض داشته باشد stash حذف نمی‌شود و مسیر رفع دستی چاپ می‌شود؛ هیچ تغییر محلی بی‌صدا دور ریخته نمی‌شود.
+
 ## منابع کد
 - `Dockerfile` — stage ها و healthcheck
 - `docker-compose.yml` — سرویس‌ها و شرط‌های `depends_on`
 - `docker/entrypoint.sh` — گارد env و انتظار دیتابیس
 - `.dockerignore`
+- `scripts/safe-pull.sh` — همگام‌سازی امن با stash
 - `prisma/migrations/20260101000000_init/migration.sql`

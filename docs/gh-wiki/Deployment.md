@@ -12,3 +12,8 @@
 - دیتابیس قدیمی بدون baseline: `npx prisma migrate resolve --applied 20260101000000_init`.
 - `.dockerignore` شامل `node_modules`, `dist`, `.env`, `uploads`, `.noqte` است.
 - ساخت ایمیج در کانتینر توسعه ممنوع است؛ روی سرور یا ماشین محلی اجرا شود.
+
+## همگام‌سازی مخزن
+- `scripts/safe-pull.sh [branch]`: وقتی `git pull` به‌خاطر تغییرات uncommitted متوقف می‌شود، تغییرات را stash می‌کند، `main` را fast-forward می‌کند و بعد pop می‌کند.
+- فقط `--ff-only`؛ شاخه واگرا یا شاخه اشتباه با پیام روشن رد می‌شود و stash حفظ می‌ماند.
+- در صورت تعارض هنگام pop، stash حذف نمی‌شود و مسیر رفع دستی چاپ می‌شود.
