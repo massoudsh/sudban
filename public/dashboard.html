@@ -12,20 +12,20 @@
       <section class="auth-card glass" aria-labelledby="auth-title">
         <div class="brand"><span class="brand-mark">س</span><span class="brand-copy"><h1>سودبان</h1><small>هوش قیمت‌گذاری</small></span></div>
         <h2 id="auth-title">به فضای تصمیم‌گیری خوش آمدید</h2>
-        <p>با حساب فروشگاه وارد شوید یا حساب تازه بسازید. دسترسی API نیز پشتیبانی می‌شود.</p>
+        <p>برای دیدن همه بخش‌ها با یک کلیک وارد نسخه دمو شوید.</p>
+        <button id="demo-login" class="primary demo-login" type="button">ورود به نسخه دمو</button>
+        <div id="auth-error" class="auth-error" role="alert"></div>
+        <details><summary>ورود با حساب فروشگاه یا کلید API</summary>
         <form id="account-form" class="stack">
           <label>نام فروشگاه (برای ثبت‌نام)<input name="name" autocomplete="organization" /></label>
           <label>ایمیل<input name="email" type="email" required autocomplete="username" dir="ltr" /></label>
           <label>رمز عبور (حداقل ۱۲ کاراکتر)<input name="password" type="password" minlength="12" maxlength="72" required autocomplete="current-password" /></label>
           <div class="filters"><button class="primary" name="login" type="submit">ورود</button><button class="refresh" name="register" type="submit">ساخت حساب</button></div>
-          <button id="demo-login" class="refresh demo-login" type="button">ورود به نسخه دمو</button>
         </form>
-        <details><summary>ورود با کلید API / دسترسی عضو تیم</summary>
         <form id="auth-form" class="auth-form">
           <input id="api-key" aria-label="کلید API فروشنده" type="password" placeholder="API Key خود را وارد کنید" autocomplete="off" required />
           <button class="primary" type="submit">ورود به داشبورد</button>
         </form></details>
-        <div id="auth-error" class="auth-error" role="alert"></div>
       </section>
     </div>
 

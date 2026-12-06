@@ -217,8 +217,11 @@
   (async () => {
     try {
       const response = await fetch("/accounts/config");
-      if (response.ok && (await response.json()).demoMode) await openDemo();
-    } catch { /* در صورت خطا صفحه ورود عادی نمایش داده می‌شود */ }
+      if (response.ok && (await response.json()).demoMode) {
+        try { await openDemo(); }
+        catch (error) { document.querySelector("#auth-error").textContent = error.message; }
+      }
+    } catch { /* تنظیمات خوانده نشد؛ صفحه ورود عادی نمایش داده می‌شود */ }
     finally { document.querySelector("#auth-overlay").classList.remove("booting"); }
   })();
   document.querySelector("#account-form").addEventListener("submit", async event => {

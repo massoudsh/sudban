@@ -114,7 +114,9 @@
       .auth-form input { min-width: 0; flex: 1; padding: 13px 14px; color: var(--ink); border: 1px solid rgba(170,183,221,.45); border-radius: 13px; outline: none; background: rgba(255,255,255,.7); }
       .primary { padding: 13px 17px; color: white; border-radius: 13px; background: linear-gradient(145deg, #4c7cff, #315bdd); box-shadow: 0 9px 18px rgba(55,108,246,.24); font-weight: 700; white-space: nowrap; }
       .auth-error { min-height: 18px; margin-top: 12px; color: var(--red); font-size: 12px; }
-      .demo-login { width: 100%; margin-top: 10px; }
+      .demo-login { width: 100%; padding: 15px 17px; font-size: 15px; }
+      .auth-card details { margin-top: 22px; text-align: start; }
+      .auth-card details > form + form { margin-top: 14px; }
       /* در حالت دمو صفحه ورود تا پایان بررسی تنظیمات پنهان می‌ماند؛ اگر JS اجرا نشود،
          انیمیشن زیر پس از ۵ ثانیه آن را برمی‌گرداند. */
       .auth-overlay.booting { opacity: 0; pointer-events: none; animation: auth-reveal 0s linear 5s forwards; }

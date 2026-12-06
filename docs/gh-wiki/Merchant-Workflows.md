@@ -6,7 +6,7 @@
 
 ## مسئولیت‌ها
 - **ورود:** `POST /accounts/register|login` رمز bcrypt و نشست ۸ ساعته (`SellerSession.tokenHash`) می‌سازد؛ توکن در UI فقط حافظه‌ای است. اعضای تیم کلید مستقل دارند و نقش عضو (نه مالک) در RBAC سنجیده می‌شود.
-- **دمو:** `POST /accounts/demo` فقط با `DEMO_MODE=true` فروشنده OWNER نمونه می‌دهد؛ پیش‌فرض `404`.
+- **دمو:** `POST /accounts/demo` فقط با `DEMO_MODE=true` فروشنده OWNER نمونه می‌دهد؛ پیش‌فرض `404`. کارت ورود با دکمهٔ دمو شروع می‌شود و فرم حساب/کلید API داخل `<details>` جمع‌شده است.
 - **ورود کاتالوگ:** `POST /imports/file` (CSV/XLSX، ≤۱MB، ≤۵۰۰ ردیف) و `POST /imports/catalog` (نگاشت، ارقام فارسی/عربی، `IRR|IRT`، preview بدون نوشتن و commit اتمیک).
 - **سود واقعی:** `unitCostSnapshot` هزینه زمان فروش است؛ کسورات (`commissionAmount`, `shippingSubsidy`, `discountAmount`, `returnCost`, `settlementDeduction`) یک‌بار کم می‌شوند؛ بدون snapshot سود `null` است.
 - **تأیید قیمت:** `RECOMMENDED → APPROVED|REJECTED → APPLIED → ROLLED_BACK`، در تراکنش Serializable با کنترل وضعیت/قیمت و بررسی مجدد کف هزینه.
