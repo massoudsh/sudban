@@ -121,6 +121,22 @@ const server = app.listen(port, () => {
   console.log(`سودبان API روی پورت ${port} در حال اجراست`);
 });
 
+// اگر پورت اشغال باشد، به‌جای stack trace پیام عملی چاپ می‌شود.
+// رایج‌ترین علت: یک `npm run dev` قبلی هنوز در حال اجراست.
+server.on("error", (error: NodeJS.ErrnoException) => {
+  if (error.code === "EADDRINUSE") {
+    console.error(`\nPort ${port} is already in use.`);
+    console.error(`Another Sudban instance is probably still running from an earlier "npm run dev".\n`);
+    console.error("Free the port, then start again:");
+    console.error(`  lsof -ti :${port} | xargs kill     # macOS / Linux`);
+    console.error("");
+    console.error(`Or pick another port by setting PORT in .env (e.g. PORT=${port + 1}).`);
+    process.exit(1);
+  }
+  console.error(`Server failed to start: ${error.message}`);
+  process.exit(1);
+});
+
 // تایم‌اوت‌های محافظتی: جلوگیری از اشغال اتصال توسط کلاینت کند/ناتمام (مقادیر از env قابل تنظیم‌اند)
 // requestTimeout عمداً سخاوتمندانه است چون bulk-import تا ۵۰۰۰ ردیف را در یک درخواست پردازش می‌کند؛
 // headersTimeout سخت‌گیرانه می‌ماند چون هدرهای درخواست باید سریع برسند (محافظت پایه در برابر slowloris).

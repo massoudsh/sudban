@@ -9,6 +9,7 @@
 - `DATABASE_URL` در `.env` فقط برای اجرای مستقیم روی میزبان است (`localhost`). سرویس‌های `migrate` و `app` در `docker-compose.yml` خودشان URL را با میزبان `db` و از `POSTGRES_USER/PASSWORD/DB` می‌سازند؛ `POSTGRES_PASSWORD` با `:?` گارد شده است.
 - `scripts/db-check.mjs` (`npm run db:check`) پیش از مهاجرت اتصال را می‌سنجد، بدون نیاز به `node_modules` فایل `.env` را می‌خواند، رمز را چاپ نمی‌کند و اگر میزبان `db` روی خود میزبان باشد با راهنمای جایگزین خارج می‌شود.
 - `scripts/db-up.mjs` (`npm run db:up`) کانتینر `db` را بالا می‌آورد و `.env` را برای اجرای میزبان آماده می‌کند: اولین پورت آزاد از `POSTGRES_PORT` تا ۵۴۴۳، ساخت یک‌بارهٔ `POSTGRES_PASSWORD` اگر خالی باشد، نوشتن `POSTGRES_PORT` و `DATABASE_URL` با `localhost`، سپس انتظار تا باز شدن پورت. `--dry-run` هیچ فایلی را تغییر نمی‌دهد و رمز را چاپ نمی‌کند.
+- `src/server.ts` رویداد `error` سرور را می‌گیرد: برای `EADDRINUSE` پیام عملی (پورت اشغال، دستور آزادسازی با `lsof`، یا تغییر `PORT` در `.env`) چاپ و با کد ۱ خارج می‌شود؛ سایر خطاهای راه‌اندازی هم پیام کوتاه می‌گیرند. بدون این، ts-node-dev فقط stack trace نشان می‌داد.
 
 ## وابستگی‌ها
 - [[entities/data-model]] — baseline و زنجیره migration روی همین مدل‌ها اعمال می‌شود
