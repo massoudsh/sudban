@@ -13,6 +13,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "db:check": "node scripts/db-check.mjs",
+    "db:up": "node scripts/db-up.mjs",
     "digest": "node dist/services/dailyDigest.js",
     "test:watch": "vitest"
   },

@@ -20,3 +20,4 @@
 ## [2026-12-02] update | `scripts/safe-pull.sh` برای رفع خطای «local changes would be overwritten» در `git pull`: stash تغییرات محلی، fast-forward فقط، pop با حفظ stash در صورت تعارض؛ مستند در README و صفحه deployment (هر دو ویکی).
 ## [2026-12-02] fix | خطای P1001 رفع شد: `DATABASE_URL` در `.env` فقط برای اجرای میزبان است و compose خودش URL را با میزبان `db` از `POSTGRES_*` می‌سازد؛ `npm run db:check` (`scripts/db-check.mjs`) اتصال را پیش از مهاجرت می‌سنجد و رمز را چاپ نمی‌کند.
 ## [2026-12-06] ui | کارت ورود دمو-محور شد: دکمهٔ اصلی «ورود به نسخه دمو»، فرم حساب فروشگاه و کلید API داخل `<details>` جمع‌شده، خطای دمو زیر همان دکمه؛ خطای ورود خودکار دمو هم دیگر بی‌صدا پنهان نمی‌شود.
+## [2026-12-06] fix | `npm run db:up` (`scripts/db-up.mjs`): کانتینر `db` را بالا می‌آورد، پورت آزاد را انتخاب می‌کند و `POSTGRES_PASSWORD`/`POSTGRES_PORT`/`DATABASE_URL` را با `localhost` در `.env` می‌نویسد تا P1001 روی اجرای میزبان دیگر پیش نیاید؛ `--dry-run` بدون تغییر.

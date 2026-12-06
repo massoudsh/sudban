@@ -37,6 +37,17 @@ bash scripts/safe-pull.sh
 
 ## خطای P1001 (دیتابیس در دسترس نیست)
 
+سریع‌ترین راه:
+
+```bash
+npm run db:up
+npx prisma migrate deploy
+```
+
+`db:up` کانتینر `db` را بالا می‌آورد، اگر پورت ۵۴۳۲ اشغال باشد اولین پورت آزاد (تا ۵۴۴۳) را انتخاب می‌کند، `POSTGRES_PASSWORD` را در صورت خالی بودن یک‌بار می‌سازد و `POSTGRES_PORT` و `DATABASE_URL` را با `localhost` در `.env` می‌نویسد تا Prisma روی میزبان کار کند. رمز را چاپ نمی‌کند. برای دیدن تصمیم‌ها بدون تغییر چیزی: `npm run db:up -- --dry-run`.
+
+اگر نمی‌خواهی .env تغییر کند، عیب‌یابی دستی:
+
 ```bash
 npm run db:check
 ```
@@ -48,7 +59,7 @@ docker compose up -d db migrate
 docker compose logs migrate
 ```
 
-اگر پورت ۵۴۳۲ اشغال است، در `.env` مقدار `POSTGRES_PORT=5433` بگذارید و `DATABASE_URL` میزبان را هم به همان پورت تغییر دهید.
+اگر خودت پورت را انتخاب می‌کنی، `POSTGRES_PORT` و پورت داخل `DATABASE_URL` باید یکی باشند.
 
 ## اجرا با Docker
 

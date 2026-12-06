@@ -8,6 +8,7 @@
 - `docker-compose.yml`: `db` (postgres:16-alpine)، `migrate` (یک‌بار، `restart: "no"`) و `app` با `depends_on` شرطی.
 - `DATABASE_URL` در `.env` فقط برای اجرای روی میزبان است (`localhost`)؛ compose خودش URL را با میزبان `db` از `POSTGRES_USER/PASSWORD/DB` می‌سازد (`POSTGRES_PASSWORD` با `:?` گارد شده).
 - `scripts/db-check.mjs` (`npm run db:check`): پیش‌بررسی اتصال بدون نیاز به `node_modules`، بدون چاپ رمز؛ میزبان `db` روی خود میزبان را با راهنمای اصلاح رد می‌کند.
+- `scripts/db-up.mjs` (`npm run db:up`): کانتینر `db` را بالا می‌آورد، پورت آزاد (از `POSTGRES_PORT` تا ۵۴۴۳) را انتخاب می‌کند و `POSTGRES_PASSWORD`/`POSTGRES_PORT`/`DATABASE_URL` را در `.env` می‌نویسد؛ `--dry-run` بدون تغییر فایل.
 
 ## قراردادها / Edge cases
 - baseline `prisma/migrations/20260101000000_init/migration.sql` از اسکیمای اولیه تولید شده؛ زنجیره سه migration با اسکیمای فعلی (۱۵ جدول) مطابقت دارد.
