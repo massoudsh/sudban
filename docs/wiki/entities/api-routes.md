@@ -58,9 +58,12 @@
 - `POST /merchant/approvals/:id/:action` در تراکنش Serializable با کنترل وضعیت و قیمت موردانتظار اجرا می‌شود و خروجی آن `scope:"LOCAL_CATALOG", marketplaceApplied:false` است.
 - `GET /imports` مسیر ندارد؛ فایل XLSX ابتدا با `workbookGuard` (۲۰۰ entry، ۸MB بازشده) بررسی می‌شود.
 - `GET /merchant/feeds/:channel` فقط `torob|emalls|basalam|store` را می‌پذیرد و XML escape‌شده برمی‌گرداند.
+- `GET /health` فقط زنده بودن پروسه را می‌گوید (healthcheck داکر همین را می‌زند و عمداً به دیتابیس دست نمی‌زند تا قطعی کوتاه باعث ری‌استارت حلقه‌ای نشود). `GET /health/db` یک `SELECT 1` واقعی می‌زند و در قطعی `503` با `code` برمی‌گرداند.
+- هندلر خطا کد و علت Prisma را لاگ می‌کند (`describeError`؛ قطعه‌کد Prisma حذف می‌شود تا علت در لاگ بماند) و خطاهای زیرساخت دیتابیس را به `503` با `DATABASE_UNAVAILABLE` یا `DATABASE_SCHEMA_OUT_OF_DATE` نگاشت می‌کند؛ سایر خطاها `500` می‌مانند.
 
 ## منابع کد
 - `src/server.ts` — نمونه‌سازی اپ، زنجیره میان‌افزار، mount روترها، هندلر خطا، تایم‌اوت‌ها
 - `src/routes/*.ts` — پیاده‌سازی هر روتر
 - `src/lib/validate.ts` — میان‌افزار اعتبارسنجی zod
+- `src/lib/dbErrors.ts` — دسته‌بندی خطاهای دیتابیس و خلاصه‌سازی پیام برای لاگ
 - نمونه جریان کامل curl: `README.md`

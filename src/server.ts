@@ -19,6 +19,8 @@ import { integrationsRouter } from "./routes/integrations";
 import { economicSignalsRouter } from "./routes/economicSignals";
 import { dashboardRouter } from "./routes/dashboard";
 import { billingRouter } from "./routes/billing";
+import { prisma } from "./lib/prisma";
+import { classifyDatabaseFailure, describeError, DATABASE_MESSAGES } from "./lib/dbErrors";
 
 /** خواندن مقدار عددی از env؛ مقدار خالی/نامعتبر/غیرمثبت نادیده گرفته می‌شود و fallback برمی‌گردد. */
 function envInt(name: string, fallback: number): number {
@@ -64,6 +66,19 @@ app.use(express.json({ limit: process.env.JSON_BODY_LIMIT || "1mb" }));
 
 app.get("/", (_req, res) => res.redirect("/dashboard.html"));
 app.get("/health", (_req, res) => res.json({ status: "ok", service: "sudban" }));
+
+// بررسی عمیق: /health فقط می‌گوید پروسه بالاست؛ این مسیر واقعاً به دیتابیس کوئری می‌زند.
+// برای healthcheck داکر عمداً از /health استفاده می‌شود تا قطعی موقت دیتابیس کانتینر را ری‌استارت نکند.
+app.get("/health/db", async (_req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({ status: "ok", database: "reachable" });
+  } catch (error) {
+    console.error("Database health check failed:", describeError(error));
+    const failure = classifyDatabaseFailure(error) ?? "UNAVAILABLE";
+    res.status(503).json({ status: "error", database: "unreachable", code: `DATABASE_${failure}`, error: DATABASE_MESSAGES[failure] });
+  }
+});
 app.use(express.static("public"));
 
 app.use("/accounts", accountsRouter);
@@ -104,11 +119,19 @@ function clientErrorStatus(err: unknown): number | null {
 
 // هندلر خطای مرکزی
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
-  console.error("Request failed", err instanceof Error ? err.name : "UnknownError");
+  // کد و پیام واقعی لاگ می‌شود؛ قبلاً فقط نام کلاس چاپ می‌شد و عیب‌یابی کانتینر ممکن نبود.
+  console.error("Request failed:", describeError(err));
 
   const status = clientErrorStatus(err);
   if (status !== null) {
     res.status(status).json({ error: CLIENT_ERROR_MESSAGES[status] });
+    return;
+  }
+
+  // خطای زیرساخت دیتابیس ۵۰۳ است، نه ۵۰۰: مشکل در درخواست کاربر نیست و دوباره تلاش بی‌فایده است.
+  const dbFailure = classifyDatabaseFailure(err);
+  if (dbFailure) {
+    res.status(503).json({ error: DATABASE_MESSAGES[dbFailure], code: `DATABASE_${dbFailure}` });
     return;
   }
 
@@ -119,6 +142,15 @@ if (require.main === module) {
 const port = Number(process.env.PORT) || 3000;
 const server = app.listen(port, () => {
   console.log(`سودبان API روی پورت ${port} در حال اجراست`);
+  // یک بررسی واقعی در لحظه راه‌اندازی: healthcheck داکر فقط /health را می‌زند و
+  // بدون این خط، کانتینر «healthy» گزارش می‌شود در حالی که کوئری‌ها شکست می‌خورند.
+  void prisma.$queryRaw`SELECT 1`
+    .then(() => console.log("Database connection OK"))
+    .catch((error: unknown) => {
+      const failure = classifyDatabaseFailure(error) ?? "UNAVAILABLE";
+      console.error(`Database check failed (${failure}): ${describeError(error)}`);
+      console.error(`مسیرهای وابسته به دیتابیس تا رفع مشکل ۵۰۳ برمی‌گردانند. ${DATABASE_MESSAGES[failure]}`);
+    });
 });
 
 // اگر پورت اشغال باشد، به‌جای stack trace پیام عملی چاپ می‌شود.
