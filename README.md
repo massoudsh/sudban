@@ -94,7 +94,7 @@ curl http://localhost:3000/health
 |---|---|---|
 | `DATABASE_URL` | — | رشته اتصال PostgreSQL؛ فقط برای اجرای روی میزبان. داخل Docker Compose خودکار ساخته می‌شود |
 | `PORT` | `3000` | پورت سرور |
-| `CORS_ORIGINS` | خالی | لیست origin های مجاز مرورگر، جدا با کاما (خالی = فقط سرور-به-سرور) |
+| `CORS_ORIGINS` | خالی | origin های **اضافی** مجاز، جدا با کاما. same-origin همیشه مجاز است (مرورگر روی POST هم Origin می‌فرستد)؛ این متغیر فقط برای UI جدا یا دامنهٔ دیگر لازم است |
 | `RATE_LIMIT_MAX` | `300` | حداکثر درخواست هر IP در هر پنجره |
 | `RATE_LIMIT_WINDOW_MS` | `900000` | طول پنجره rate limit (۱۵ دقیقه) |
 | `JSON_BODY_LIMIT` | `1mb` | حداکثر اندازه بدنه JSON (فرمت express) |

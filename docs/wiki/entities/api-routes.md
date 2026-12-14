@@ -32,9 +32,10 @@
 - `src/lib/validate.ts` — میان‌افزار اعتبارسنجی zod روی `body`/`query`؛ اسکیماها در `src/lib/schemas.ts`
 
 ## قراردادها / Edge cases
-- **زنجیره میان‌افزار:** `helmet` → `cors` (allowlist از `CORS_ORIGINS`) → `rateLimit` سراسری →
+- **زنجیره میان‌افزار:** `helmet` → بررسی Origin (`isOriginAllowed`) → `cors` (هدرها برای allowlist) → `rateLimit` سراسری →
   `express.json({ limit: JSON_BODY_LIMIT })` → routeها. هیچ route ای اعتبارسنجی دستی ورودی ندارد؛
   اعتبارسنجی فقط از طریق `validate(schema, source)` انجام می‌شود (#2).
+- **CORS:** مرورگر برای POST/PATCH/DELETE حتی روی همین دامنه هدر `Origin` می‌فرستد؛ پس same-origin همیشه مجاز است و `CORS_ORIGINS` فقط origin های اضافی را باز می‌کند. origin غیرمجاز `403` می‌گیرد (نه `500`). قبلاً allowlist خالی همهٔ POSTهای داشبورد را رد می‌کرد و `GET /accounts/config` سالم بود ولی دمو/ورود `500` می‌داد.
 - **پاسخ خطای اعتبارسنجی:** `400 { error: "ورودی نامعتبر است", details: [{ path, message }] }` —
   شکل یکسان در همه routeها. خطاهای business-logic (مثل نبودِ `currentPrice`) همان
   `400 { error: "<پیام فارسی>" }` بدون `details` باقی مانده‌اند.

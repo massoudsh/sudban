@@ -21,6 +21,7 @@ import { dashboardRouter } from "./routes/dashboard";
 import { billingRouter } from "./routes/billing";
 import { prisma } from "./lib/prisma";
 import { classifyDatabaseFailure, describeError, DATABASE_MESSAGES } from "./lib/dbErrors";
+import { isOriginAllowed } from "./lib/corsPolicy";
 
 /** خواندن مقدار عددی از env؛ مقدار خالی/نامعتبر/غیرمثبت نادیده گرفته می‌شود و fallback برمی‌گردد. */
 function envInt(name: string, fallback: number): number {
@@ -33,23 +34,23 @@ export const app = express();
 app.set("trust proxy", 1);
 app.use(helmet());
 
-// اجازه دسترسی فقط به origin های صراحتاً مجاز (CORS_ORIGINS در env، جدا با کاما). خالی = بدون CORS مرورگری (فقط سرور-به-سرور).
+// سیاست CORS: مرورگر برای POST/PATCH/DELETE حتی روی همین دامنه هدر Origin می‌فرستد،
+// پس same-origin همیشه مجاز است؛ CORS_ORIGINS فقط origin های اضافی (UI جدا/دامنه دیگر) را باز می‌کند.
 const allowedOrigins = (process.env.CORS_ORIGINS ?? "")
   .split(",")
   .map((o) => o.trim())
   .filter(Boolean);
 
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error("این origin توسط CORS مجاز نیست"));
-      }
-    },
-  })
-);
+// رد origin غیرمجاز یک خطای ۴۰۳ است، نه ۵۰۰: قبلاً اینجا Error پرتاب می‌شد و
+// هندلر مرکزی آن را «خطای داخلی سرور» برمی‌گرداند.
+app.use((req, res, next) => {
+  const origin = req.get("Origin");
+  if (isOriginAllowed(origin, req.get("Host"), allowedOrigins)) return next();
+  res.status(403).json({ error: "این origin توسط CORS مجاز نیست" });
+});
+
+// هدرهای CORS فقط برای origin های مجاز؛ خودِ دسترسی در میدل‌ور بالا کنترل شد.
+app.use(cors({ origin: (origin, callback) => callback(null, !origin || allowedOrigins.includes(origin)) }));
 
 // محافظت پایه در برابر بار زیاد/brute-force؛ اعداد از env قابل تنظیم‌اند
 const globalLimiter = rateLimit({

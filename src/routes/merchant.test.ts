@@ -70,6 +70,25 @@ describe("merchant HTTP regressions", () => {
     expect(res.body.token).toMatch(/^sb_session_/);
     delete process.env.DEMO_MODE;
   });
+  it("accepts the Origin header a browser sends on a same-origin demo POST", async () => {
+    // مرورگر روی POST همین origin هم Origin می‌فرستد؛ قبلاً این درخواست با CORS رد
+    // می‌شد و ۵۰۰ «خطای داخلی سرور» برمی‌گشت، در حالی که GET /accounts/config کار می‌کرد.
+    process.env.DEMO_MODE = "true";
+    db.seller.findUnique.mockResolvedValue(null); db.seller.create.mockResolvedValue(owner); db.sellerSession.create.mockResolvedValue({ id: "session" });
+    const res = await request(app).post("/accounts/demo")
+      .set("Host", "127.0.0.1:3000").set("Origin", "http://127.0.0.1:3000");
+    expect(res.status).toBe(200);
+    expect(res.body.token).toMatch(/^sb_session_/);
+    delete process.env.DEMO_MODE;
+  });
+  it("rejects a cross-origin POST with 403 instead of a 500", async () => {
+    process.env.DEMO_MODE = "true";
+    const res = await request(app).post("/accounts/demo").set("Origin", "https://evil.example");
+    expect(res.status).toBe(403);
+    expect(res.body.error).toMatch(/origin/);
+    expect(db.seller.findUnique).not.toHaveBeenCalled();
+    delete process.env.DEMO_MODE;
+  });
   it("keeps public registration reachable before scoped authentication", async () => {
     db.seller.create.mockResolvedValue(owner);
     const res = await request(app).post("/sellers").send({ name: "Store", email: "store@example.test" });

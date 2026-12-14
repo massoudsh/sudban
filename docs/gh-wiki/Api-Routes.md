@@ -24,9 +24,10 @@
 | `billingRouter` | `/billing/plans`, `/billing/estimate` | پلن‌های سرور و برآورد مصرف |
 
 ## قراردادها / Edge cases
-- **زنجیره میان‌افزار:** `helmet` → `cors` (allowlist از `CORS_ORIGINS`) → `rateLimit` سراسری →
+- **زنجیره میان‌افزار:** `helmet` → بررسی Origin (`isOriginAllowed`) → `cors` (هدرها برای allowlist) → `rateLimit` سراسری →
   `express.json({ limit: JSON_BODY_LIMIT })` → routeها. هیچ route ای اعتبارسنجی دستی ورودی ندارد؛
   اعتبارسنجی فقط از طریق `validate(schema, source)` در `src/lib/validate.ts` انجام می‌شود (#2).
+- **CORS:** same-origin همیشه مجاز است (مرورگر روی POST هم `Origin` می‌فرستد)؛ `CORS_ORIGINS` فقط origin های اضافی را باز می‌کند و origin غیرمجاز `403` می‌گیرد، نه `500`.
 - **پاسخ خطای اعتبارسنجی:** `400 { error: "ورودی نامعتبر است", details: [{ path, message }] }` —
   شکل یکسان در همه routeها. خطاهای business-logic همان `400 { error: "<پیام فارسی>" }` بدون
   `details` باقی مانده‌اند.
