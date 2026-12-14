@@ -33,11 +33,24 @@ describe("dashboard DOM logic without a browser", () => {
     expect(document.querySelector('#workflow-view input[name="sku"]')).not.toBeNull();
     expect(document.querySelector("#overview-view")!.classList.contains("hidden")).toBe(true);
   });
-  it("keeps invalid credentials behind the login overlay", async () => {
+  it("has no sign-in screen and boots straight into the dashboard", async () => {
     const { context, document, fetch } = dashboard();
-    fetch.mockResolvedValue({ ok: false });
-    await runInContext('enterDashboard("bad-key")', context);
-    expect(document.querySelector("#app")!.classList.contains("hidden")).toBe(true);
-    expect(document.querySelector("#auth-error")!.textContent).toContain("معتبر نیست");
+    expect(document.querySelector("#auth-overlay")).toBeNull();
+    expect(document.querySelector("#account-form")).toBeNull();
+    expect(document.querySelector("#api-key")).toBeNull();
+    expect(document.querySelector("#app")!.classList.contains("hidden")).toBe(false);
+
+    fetch.mockResolvedValue({ ok: true, json: async () => ({ token: "sb_session_x", cards: [] }) });
+    await runInContext("startSession()", context);
+    expect(runInContext("state.apiKey", context)).toBe("sb_session_x");
+  });
+
+  it("reports a failed silent session inside the app, with a retry control", async () => {
+    const { context, document, fetch } = dashboard();
+    fetch.mockResolvedValue({ ok: false, json: async () => ({ error: "نسخه دمو در این محیط فعال نیست" }) });
+    await runInContext("startSession()", context);
+    expect(document.querySelector("#app-error")!.classList.contains("hidden")).toBe(false);
+    expect(document.querySelector("#app-error-text")!.textContent).toContain("دمو");
+    expect(document.querySelector("#app-retry")).not.toBeNull();
   });
 });

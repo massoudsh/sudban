@@ -8,28 +8,7 @@
     <link rel="stylesheet" href="/dashboard.css" />
   </head>
   <body>
-    <div id="auth-overlay" class="auth-overlay booting">
-      <section class="auth-card glass" aria-labelledby="auth-title">
-        <div class="brand"><span class="brand-mark">س</span><span class="brand-copy"><h1>سودبان</h1><small>هوش قیمت‌گذاری</small></span></div>
-        <h2 id="auth-title">به فضای تصمیم‌گیری خوش آمدید</h2>
-        <p>برای دیدن همه بخش‌ها با یک کلیک وارد نسخه دمو شوید.</p>
-        <button id="demo-login" class="primary demo-login" type="button">ورود به نسخه دمو</button>
-        <div id="auth-error" class="auth-error" role="alert"></div>
-        <details><summary>ورود با حساب فروشگاه یا کلید API</summary>
-        <form id="account-form" class="stack">
-          <label>نام فروشگاه (برای ثبت‌نام)<input name="name" autocomplete="organization" /></label>
-          <label>ایمیل<input name="email" type="email" required autocomplete="username" dir="ltr" /></label>
-          <label>رمز عبور (حداقل ۱۲ کاراکتر)<input name="password" type="password" minlength="12" maxlength="72" required autocomplete="current-password" /></label>
-          <div class="filters"><button class="primary" name="login" type="submit">ورود</button><button class="refresh" name="register" type="submit">ساخت حساب</button></div>
-        </form>
-        <form id="auth-form" class="auth-form">
-          <input id="api-key" aria-label="کلید API فروشنده" type="password" placeholder="API Key خود را وارد کنید" autocomplete="off" required />
-          <button class="primary" type="submit">ورود به داشبورد</button>
-        </form></details>
-      </section>
-    </div>
-
-    <div id="app" class="app-shell hidden">
+    <div id="app" class="app-shell">
       <aside class="sidebar glass" aria-label="ناوبری اصلی">
         <div class="brand"><span class="brand-mark">س</span><span class="brand-copy"><h1>سودبان</h1><small>هوش قیمت‌گذاری</small></span></div>
         <nav class="nav">
@@ -44,14 +23,19 @@
           <button data-view="insights" type="button"><span class="nav-icon">◈</span><span class="nav-label">بینش بازار</span></button>
           <button data-view="settings" type="button"><span class="nav-icon">⚙</span><span class="nav-label">تیم و اعلان‌ها</span></button>
         </nav>
-        <div class="sidebar-footer"><p>هر تصمیم بهتر، یک قدم به سود پایدار نزدیک‌تر است.</p><button id="logout" type="button">خروج از حساب</button></div>
+        <div class="sidebar-footer"><p>هر تصمیم بهتر، یک قدم به سود پایدار نزدیک‌تر است.</p></div>
       </aside>
 
       <main class="main">
         <header class="topbar">
           <div><p class="eyebrow" id="today"></p><h2>صبح بخیر، فروشنده</h2><p>نبض کسب‌وکارتان را در یک نگاه ببینید.</p></div>
-          <div class="top-actions"><button id="logout-mobile" class="refresh" type="button">خروج</button><button class="icon-button" id="refresh-top" type="button" aria-label="به‌روزرسانی">↻</button><span id="demo-badge" class="demo-badge hidden" title="این نشست روی فروشگاه نمونه است">نسخه دمو</span><span class="avatar" aria-label="حساب فروشنده">ف</span></div>
+          <div class="top-actions"><button class="icon-button" id="refresh-top" type="button" aria-label="به‌روزرسانی">↻</button><span id="demo-badge" class="demo-badge hidden" title="این نشست روی فروشگاه نمونه است">نسخه دمو</span><span class="avatar" aria-label="حساب فروشنده">ف</span></div>
         </header>
+
+        <div id="app-error" class="app-error hidden" role="alert">
+          <span id="app-error-text"></span>
+          <button id="app-retry" class="refresh" type="button">تلاش دوباره</button>
+        </div>
 
         <section class="hero glass">
           <div class="hero-copy"><p class="eyebrow">مرکز فرمان قیمت‌گذاری</p><h3>تصمیم‌های بزرگ را ساده‌تر بگیرید.</h3><p>Wisdom Engine وضعیت حاشیه سود، رقابت و روند فروش را ترکیب کرده تا مهم‌ترین اقدام امروز را اول نشان دهد.</p></div>

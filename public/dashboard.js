@@ -88,26 +88,31 @@
         finally { state.loading = false; }
       }
 
-      async function signOut() {
-        const token = state.apiKey; state.apiKey = ""; state.cards = [];
-        $("#api-key").value = ""; $("#account-form").reset();
-        $("#product-grid").replaceChildren(); $("#workflow-view").replaceChildren();
-        $("#app").classList.add("hidden"); $("#auth-overlay").classList.remove("hidden");
-        $("#demo-badge")?.classList.add("hidden");
-        try { await fetch("/accounts/logout", { method: "POST", headers: { Authorization: `Bearer ${token}` } }); } catch {}
+      function showAppError(message) {
+        $("#app-error-text").textContent = message;
+        $("#app-error").classList.remove("hidden");
       }
-      async function enterDashboard(token) {
-        state.apiKey = token;
+      function hideAppError() { $("#app-error").classList.add("hidden"); }
+
+      // برنامه صفحه ورود ندارد: نشست دمو بی‌صدا گرفته می‌شود و داشبورد مستقیم باز می‌شود.
+      async function startSession() {
+        hideAppError();
+        state.apiKey = ""; state.cards = [];
+        $("#product-grid").replaceChildren();
+        setStatus("در حال آماده‌سازی محیط...");
         try {
-          const response = await fetch("/sellers/me", { headers: { Authorization: `Bearer ${token}` } });
-          if (!response.ok) throw new Error("دسترسی معتبر نیست؛ دوباره وارد شوید");
-          state.profile = await response.json();
-          $("#api-key").value = ""; $("#auth-error").textContent = "";
-          $("#auth-overlay").classList.add("hidden"); $("#app").classList.remove("hidden");
+          const response = await fetch("/accounts/demo", { method: "POST" });
+          const account = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(account.error || "نسخه دمو در این محیط فعال نیست");
+          state.apiKey = account.token;
+          $("#demo-badge")?.classList.remove("hidden");
           await loadDashboard();
-        } catch (error) { state.apiKey = ""; $("#auth-error").textContent = error.message; }
+        } catch (error) {
+          setStatus("");
+          showAppError(error.message);
+        }
       }
-      $("#auth-form").addEventListener("submit", event => { event.preventDefault(); enterDashboard($("#api-key").value.trim()); });
-      $("#logout").addEventListener("click", signOut);
-      $("#logout-mobile").addEventListener("click", signOut);
+
+      $("#app-retry").addEventListener("click", startSession);
       $("#refresh").addEventListener("click", loadDashboard); $("#refresh-top").addEventListener("click", loadDashboard); $("#search").addEventListener("input", renderCards);
+      startSession();

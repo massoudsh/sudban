@@ -105,22 +105,8 @@
       .trend.down { color: var(--red); font-weight: 800; }
       .empty { grid-column: 1 / -1; padding: 46px 20px; color: var(--muted); text-align: center; border-radius: var(--radius-lg); }
       .empty strong { display: block; margin-bottom: 8px; color: var(--ink); font-size: 17px; }
-      .auth-overlay { position: fixed; z-index: 5; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(221,229,255,.55); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
-      .auth-card { width: min(450px, 100%); padding: 30px; border-radius: var(--radius-xl); text-align: center; }
-      .auth-card .brand { justify-content: center; margin-bottom: 22px; }
-      .auth-card h2 { margin: 0 0 8px; font-size: 24px; }
-      .auth-card p { margin: 0 0 22px; color: var(--muted); font-size: 13px; line-height: 1.8; }
-      .auth-form { display: flex; gap: 8px; }
-      .auth-form input { min-width: 0; flex: 1; padding: 13px 14px; color: var(--ink); border: 1px solid rgba(170,183,221,.45); border-radius: 13px; outline: none; background: rgba(255,255,255,.7); }
       .primary { padding: 13px 17px; color: white; border-radius: 13px; background: linear-gradient(145deg, #4c7cff, #315bdd); box-shadow: 0 9px 18px rgba(55,108,246,.24); font-weight: 700; white-space: nowrap; }
-      .auth-error { min-height: 18px; margin-top: 12px; color: var(--red); font-size: 12px; }
-      .demo-login { width: 100%; padding: 15px 17px; font-size: 15px; }
-      .auth-card details { margin-top: 22px; text-align: start; }
-      .auth-card details > form + form { margin-top: 14px; }
-      /* در حالت دمو صفحه ورود تا پایان بررسی تنظیمات پنهان می‌ماند؛ اگر JS اجرا نشود،
-         انیمیشن زیر پس از ۵ ثانیه آن را برمی‌گرداند. */
-      .auth-overlay.booting { opacity: 0; pointer-events: none; animation: auth-reveal 0s linear 5s forwards; }
-      @keyframes auth-reveal { to { opacity: 1; pointer-events: auto; } }
+      .app-error { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; padding: 14px 16px; color: var(--red); border-radius: 16px; background: var(--red-soft); font-size: 13px; line-height: 1.8; }
       .demo-badge { padding: 6px 10px; color: var(--blue); border-radius: 10px; background: var(--blue-soft); font-size: 11px; font-weight: 800; white-space: nowrap; }
       .hidden { display: none !important; }
       .workflow { border-radius: 24px; padding: 24px; }
@@ -133,7 +119,6 @@
       .notice { padding: 12px; border-radius: 12px; background: #e4edff; line-height: 1.9; }
       .workflow button { margin: 5px; }
       .history-chart { width: 100%; height: 180px; }
-      .auth-overlay { overflow-y: auto; }
       details { margin-top: 20px; }
       button:disabled { opacity: .55; cursor: wait; }
       .nav { overflow-x: auto; }
@@ -143,5 +128,5 @@
       @keyframes shimmer { to { background-position: -200% 0; } }
       @media (max-width: 1050px) { .app-shell { grid-template-columns: 80px minmax(0, 1fr); } .brand { justify-content: center; padding: 0; } .brand-copy, .nav-label, .sidebar-footer { display: none; } .nav button { justify-content: center; padding: 13px; } }
       @media (max-width: 800px) { .app-shell { display: block; padding: 10px; } .sidebar { min-height: auto; flex-direction: row; align-items: center; padding: 12px; margin-bottom: 12px; border-radius: 22px; } .nav { display: flex; margin-right: auto; } .nav button { width: 42px; height: 42px; } .main { padding: 8px 2px 24px; } .metrics { grid-template-columns: repeat(2, 1fr); } .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-      @media (max-width: 540px) { .topbar, .workspace-head { align-items: start; flex-direction: column; } .top-actions { position: absolute; top: 22px; left: 18px; } .hero { padding: 24px 20px; } .hero-orb { display: none; } .metrics, .product-grid { grid-template-columns: 1fr; } .filters { width: 100%; } .search { width: 100%; } .auth-form { flex-direction: column; } }
+      @media (max-width: 540px) { .topbar, .workspace-head { align-items: start; flex-direction: column; } .top-actions { position: absolute; top: 22px; left: 18px; } .hero { padding: 24px 20px; } .hero-orb { display: none; } .metrics, .product-grid { grid-template-columns: 1fr; } .filters { width: 100%; } .search { width: 100%; } }
       @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
